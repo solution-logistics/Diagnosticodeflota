@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IA DRIVERS × Solution Logistics | Diagnóstico de Flota, Scoring e Impacto Económico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#090E1A',
+              900: '#0F172A',
+              800: '#1B365D',
+              700: '#2C5282',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Estilo limpio para sliders de rango */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #CBD5E1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1B365D;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #2C5282;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1B365D;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    /* Animación suave de gauge circular */
+    .gauge-ring {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s ease;
+    }
+    /* Estilos de impresión / exportación PDF */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-grid {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+        margin-bottom: 14px !important;
+      }
+      header {
+        background: #0F172A !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-navy-800 selection:text-white">
+
+  <!-- CABECERA EJECUTIVA -->
+  <header class="bg-navy-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-700 to-navy-800 border border-slate-600 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">IA DRIVERS × Solution Logistics</span>
+            <span class="text-slate-500 text-xs">•</span>
+            <span class="text-xs text-slate-300 font-medium">Herramienta de Diagnóstico B2B</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-snug">
+            Diagnóstico de Flota, Scoring e Impacto Económico
+          </h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <span id="live-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Cálculo en tiempo real
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL (2 COLUMNAS EN DESKTOP / APILADO EN MÓVIL) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 print-container">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start print-grid">
+
+      <!-- COLUMNA IZQUIERDA: FORMULARIO DE PRECALIFICACIÓN Y PARÁMETROS (5 cols en lg) -->
+      <section class="lg:col-span-5 space-y-5">
+
+        <!-- BLOQUE 1: PERFIL DE LA EMPRESA -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center">01</span>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-navy-900">Perfil de la Empresa</h2>
+            </div>
+            <span class="text-xs text-slate-400 font-medium">Datos generales</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label for="companyName" class="block text-xs font-semibold text-slate-700 mb-1">Nombre de la empresa</label>
+              <input type="text" id="companyName" placeholder="Ej. Transportes Ibérica S.L."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="contactName" class="block text-xs font-semibold text-slate-700 mb-1">Persona de contacto</label>
+              <input type="text" id="contactName" placeholder="Nombre y apellidos"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="contactRole" class="block text-xs font-semibold text-slate-700 mb-1">Cargo</label>
+              <input type="text" id="contactRole" placeholder="Ej. Dir. Operaciones / Gerente"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="contactPhone" class="block text-xs font-semibold text-slate-700 mb-1">Teléfono</label>
+              <input type="tel" id="contactPhone" placeholder="+34 600 000 000"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="contactEmail" class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico</label>
+              <input type="email" id="contactEmail" placeholder="contacto@empresa.com"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none transition" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="companyCity" class="block text-xs font-semibold text-slate-700 mb-1">Ciudad / Provincia</label>
+              <input type="text" id="companyCity" placeholder="Ej. Madrid / Zaragoza / Barcelona"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE 2: PERFIL OPERATIVO DE LA FLOTA -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center">02</span>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-navy-900">Perfil Operativo de la Flota</h2>
+            </div>
+            <span class="text-xs text-slate-400 font-medium">Dimensionamiento</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Nº Camiones -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+              <div class="flex items-center justify-between mb-2">
+                <label for="trucksInput" class="text-xs font-bold text-slate-800">Nº de camiones gestionados</label>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="trucksInput" min="1" max="300" value="42"
+                    class="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-right text-sm font-bold text-navy-900 tabular-nums focus:border-navy-700 outline-none" />
+                  <span class="text-xs text-slate-500 font-medium">uds.</span>
+                </div>
+              </div>
+              <input type="range" id="trucksSlider" min="1" max="300" value="42" class="w-full no-print" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1 tabular-nums no-print">
+                <span>1</span>
+                <span>75</span>
+                <span>150</span>
+                <span>300+</span>
+              </div>
+            </div>
+
+            <!-- Nº Conductores -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+              <div class="flex items-center justify-between mb-2">
+                <label for="driversInput" class="text-xs font-bold text-slate-800">Nº de conductores actuales</label>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="driversInput" min="1" max="400" value="38"
+                    class="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-right text-sm font-bold text-navy-900 tabular-nums focus:border-navy-700 outline-none" />
+                  <span class="text-xs text-slate-500 font-medium">cond.</span>
+                </div>
+              </div>
+              <input type="range" id="driversSlider" min="1" max="400" value="38" class="w-full no-print" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1 tabular-nums no-print">
+                <span>1</span>
+                <span>100</span>
+                <span>250</span>
+                <span>400+</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="scopeSelect" class="block text-xs font-semibold text-slate-700 mb-1">Ámbito de transporte</label>
+                <select id="scopeSelect"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+                  <option value="Nacional">Nacional</option>
+                  <option value="Internacional">Internacional</option>
+                  <option value="Ambos" selected>Ambos (Nacional + Int.)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="cargoSelect" class="block text-xs font-semibold text-slate-700 mb-1">Mercancía principal</label>
+                <select id="cargoSelect"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+                  <option value="General">Carga General / Industrial</option>
+                  <option value="Frio" selected>Frío / Temperatura Controlada</option>
+                  <option value="ADR">Mercancías Peligrosas (ADR)</option>
+                  <option value="Critica">Carga Crítica / Farma / Alto Valor</option>
+                  <option value="Viajeros">Transporte de Viajeros / Autocares</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="fleetManagerSelect" class="block text-xs font-semibold text-slate-700 mb-1">¿Fleet Manager / Jefe Tráfico?</label>
+                <select id="fleetManagerSelect"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+                  <option value="Si" selected>Sí, dedicado</option>
+                  <option value="No">No (asumido por gerencia)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="prlSelect" class="block text-xs font-semibold text-slate-700 mb-1">Responsable Seguridad / PRL</label>
+                <select id="prlSelect"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+                  <option value="Interno">Interno en plantilla</option>
+                  <option value="SPA" selected>Servicio Prevención Ajeno (SPA)</option>
+                  <option value="No">Sin estructura específica</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="telematicsSelect" class="block text-xs font-semibold text-slate-700 mb-1">¿Sistema de gestión de flotas o telemática?</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <select id="telematicsSelect"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+                    <option value="Si" selected>Sí, disponen</option>
+                    <option value="No">No disponen</option>
+                  </select>
+                  <input type="text" id="telematicsProvider" placeholder="¿Cuál? (Geotab, Webfleet...)"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none transition" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE 3: PRIORIDADES Y HORIZONTE -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center">03</span>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-navy-900">Prioridades y Horizonte</h2>
+            </div>
+            <span class="text-xs text-slate-400 font-medium">Urgencia</span>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label for="challengeSelect" class="block text-xs font-semibold text-slate-700 mb-1">Reto principal actual</label>
+              <select id="challengeSelect"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+                <option value="Siniestralidad" selected>Siniestralidad y subida de pólizas de seguro</option>
+                <option value="Rotacion">Rotación, escasez o captación de conductores</option>
+                <option value="Desgaste">Desgaste mecánico y malos hábitos en cabina</option>
+                <option value="PRL">Cumplimiento PRL / Auditorías / Exigencia de clientes</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="preventionSelect" class="block text-xs font-semibold text-slate-700 mb-1">Gestión actual de prevención del conductor</label>
+              <select id="preventionSelect"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+                <option value="CAP" selected>Solo formación obligatoria periódica (CAP / ADR)</option>
+                <option value="Alertas">Revisión puntual de alertas telemáticas</option>
+                <option value="Continuo">Programa interno continuo de seguridad vial</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="horizonSelect" class="block text-xs font-semibold text-slate-700 mb-1">Horizonte estimado de acción</label>
+              <select id="horizonSelect"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+                <option value="Inmediato" selected>Inmediato (próximos 30–60 días / SPRINT60)</option>
+                <option value="Medio">Medio plazo (3–6 meses)</option>
+                <option value="Exploracion">Solo exploración informativa</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACORDEÓN COLAPSABLE: PARÁMETROS Y SUPUESTOS CONSERVADORES -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
+          <button type="button" id="toggleAssumptionsBtn"
+            class="w-full px-5 py-4 flex items-center justify-between text-left bg-slate-50/70 hover:bg-slate-100/80 transition">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-navy-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span class="text-xs font-bold uppercase tracking-wider text-navy-900">Ajustar Parámetros y Supuestos Conservadores</span>
+            </div>
+            <svg id="assumptionsChevron" class="w-4 h-4 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="assumptionsDrawer" class="hidden p-5 border-t border-slate-200 space-y-4 bg-white">
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Calibra las hipótesis económicas en vivo durante la reunión según la realidad operativa del cliente. Todos los valores aplican márgenes conservadores.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Riesgo siniestralidad/póliza (€/camión/año)</label>
+                <input type="number" id="paramAccidentCost" value="1800" min="0" step="50"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-semibold text-emerald-800 mb-1">% Mejora siniestralidad/póliza</label>
+                <input type="number" id="paramAccidentPct" value="15" min="0" max="100" step="1"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-emerald-700 tabular-nums" />
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Tasa rotación anual conductores (%)</label>
+                <input type="number" id="paramTurnoverRate" value="18" min="0" max="100" step="1"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Coste sustitución por conductor (€)</label>
+                <input type="number" id="paramReplacementCost" value="4500" min="0" step="100"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900 tabular-nums" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block font-semibold text-emerald-800 mb-1">% Reducción rotación estimada con IA DRIVERS</label>
+                <input type="number" id="paramTurnoverPct" value="15" min="0" max="100" step="1"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-emerald-700 tabular-nums" />
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Desgaste y hábitos cabina (€/camión/año)</label>
+                <input type="number" id="paramWearCost" value="950" min="0" step="50"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-semibold text-emerald-800 mb-1">% Mejora desgaste/hábitos</label>
+                <input type="number" id="paramWearPct" value="12" min="0" max="100" step="1"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-emerald-700 tabular-nums" />
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Gestión dispersa tráfico (€/camión/año)</label>
+                <input type="number" id="paramMgmtCost" value="450" min="0" step="25"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-900 tabular-nums" />
+              </div>
+              <div>
+                <label class="block font-semibold text-emerald-800 mb-1">% Ahorro tiempo supervisión</label>
+                <input type="number" id="paramMgmtPct" value="25" min="0" max="100" step="1"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-emerald-700 tabular-nums" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- COLUMNA DERECHA: DASHBOARD EJECUTIVO DE RESULTADOS EN TIEMPO REAL (7 cols en lg) -->
+      <section class="lg:col-span-7 space-y-5 lg:sticky lg:top-24">
+
+        <!-- CABECERA DE INFORME (VISIBLE EN IMPRESIÓN / RESUMEN) -->
+        <div id="reportHeaderBanner" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 print-card">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-navy-700">Informe Ejecutivo de Precalificación</p>
+            <h2 id="displayCompanyTitle" class="text-lg font-extrabold text-navy-900 mt-0.5">Flota Evaluada (42 camiones · 38 conductores)</h2>
+            <p id="displayCompanySub" class="text-xs text-slate-500 mt-0.5">Ámbito: Ambos · Mercancía: Frío / Temperatura Controlada</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-[11px] text-slate-400 block">Fecha de diagnóstico</span>
+            <span id="currentDateDisplay" class="text-xs font-semibold text-slate-700 tabular-nums"></span>
+          </div>
+        </div>
+
+        <!-- TARJETAS KPI PRINCIPALES (3 COLUMNAS) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+          <!-- KPI 1: SCORING CIRCULAR -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between print-card">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Scoring Riesgo y Encaje</span>
+              <span class="text-[11px] font-semibold text-slate-400">0–100 pts</span>
+            </div>
+
+            <div class="flex items-center gap-4 my-2">
+              <div class="relative w-20 h-20 shrink-0">
+                <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="#E2E8F0" stroke-width="8" />
+                  <circle id="scoreGaugeCircle" cx="40" cy="40" r="32" fill="none" stroke="#059669" stroke-width="8"
+                    stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="50" class="gauge-ring" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="scoreValue" class="text-xl font-extrabold text-navy-900 tabular-nums leading-none">78</span>
+                  <span class="text-[10px] font-semibold text-slate-400 mt-0.5">/ 100</span>
+                </div>
+              </div>
+
+              <div class="min-w-0">
+                <span id="scoreBadge" class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 leading-tight">
+                  Prioridad Alta — Ideal SPRINT60
+                </span>
+                <p id="scoreSubtext" class="text-[11px] text-slate-500 mt-1.5 leading-snug">
+                  Alto encaje operativo y urgencia declarada.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 2: COSTE ANUAL ESTIMADO DE INEFICIENCIA -->
+          <div class="bg-white rounded-2xl border border-rose-200/80 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden print-card">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-rose-50 rounded-bl-full -mr-4 -mt-4 pointer-events-none"></div>
+            <div>
+              <div class="flex items-center gap-1.5 mb-2">
+                <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-800">Fuga Anual Estimada</span>
+              </div>
+              <p id="totalLeakageAnnual" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tabular-nums tracking-tight mt-1">
+                163.020 €<span class="text-sm font-semibold text-rose-500">/año</span>
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Equivalente mensual:</span>
+              <span id="totalLeakageMonthly" class="font-bold text-slate-700 tabular-nums">13.585 €/mes</span>
+            </div>
+          </div>
+
+          <!-- KPI 3: POTENCIAL DE MEJORA CON IA DRIVERS -->
+          <div class="bg-white rounded-2xl border border-emerald-200/90 shadow-sm p-5 flex flex-col justify-between relative overflow-hidden print-card">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-emerald-50 rounded-bl-full -mr-4 -mt-4 pointer-events-none"></div>
+            <div>
+              <div class="flex items-center gap-1.5 mb-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Potencial de Mejora</span>
+              </div>
+              <p id="totalSavingsAnnual" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tabular-nums tracking-tight mt-1">
+                24.716 €<span class="text-sm font-semibold text-emerald-600">/año</span>
+              </p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Retorno mensual est.:</span>
+              <span id="totalSavingsMonthly" class="font-bold text-emerald-700 tabular-nums">+2.060 €/mes</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- BANNER DE ALERTA OPERATIVA RATIO CONDUCTORES / CAMIONES -->
+        <div id="ratioAlertBanner" class="rounded-2xl border p-4 flex items-start gap-3 transition-colors print-card bg-amber-50 border-amber-200 text-amber-900">
+          <div id="ratioAlertIcon" class="mt-0.5 shrink-0 text-amber-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div class="text-xs leading-relaxed">
+            <span id="ratioAlertTitle" class="font-bold block text-sm mb-0.5">Ratio Conductores / Camiones: 0,90 — Déficit de plantilla detectado</span>
+            <span id="ratioAlertDesc">Hay menos conductores en plantilla que camiones activos (camiones infrautilizados o dependencia de colaboradores/autónomos externos). Retener y estabilizar la plantilla actual es crítico para no perder capacidad operativa.</span>
+          </div>
+        </div>
+
+        <!-- DESGLOSE VISUAL POR PARTIDAS OPERATIVAS (BARRAS COMPARATIVAS SVG/CSS) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-card">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5 mb-5">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-navy-900">Desglose de Coste Oculto vs. Ahorro Estimado</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Comparativa anual por partida operativa (incluye factor de criticidad de mercancía: <span id="cargoFactorLabel" class="font-semibold text-navy-800">×1,20 Frío</span>)</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-medium shrink-0">
+              <span class="inline-flex items-center gap-1.5 text-slate-600">
+                <span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> Coste actual
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-slate-600">
+                <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Mejora IA DRIVERS
+              </span>
+            </div>
+          </div>
+
+          <div id="breakdownContainer" class="space-y-5">
+            <!-- Renderizado dinámicamente por JS -->
+          </div>
+        </div>
+
+        <!-- CAJA DE ACCIÓN: PROPUESTA RECOMENDADA IA DRIVERS SPRINT60 -->
+        <div class="bg-navy-900 text-white rounded-2xl border border-slate-800 shadow-md p-5 sm:p-6 print-card">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-700/80 pb-3.5 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Hoja de Ruta Recomendada</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">Propuesta: IA DRIVERS SPRINT60</h3>
+            </div>
+            <span id="sprintBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 self-start sm:self-center">
+              Implantación Acotada 60 Días
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700/80">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Alcance Recomendado SPRINT60</span>
+              <p id="sprintCohortText" class="text-sm font-bold text-white mt-1">Bloque inicial de 10–20 conductores</p>
+              <p id="sprintCohortDetail" class="text-xs text-slate-300 mt-1">100% en smartphone sin hardware en cabina ni carga para tráfico.</p>
+            </div>
+
+            <div class="bg-slate-800/80 rounded-xl p-3.5 border border-slate-700/80">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Impacto Proporcional en 60 Días</span>
+              <p id="sprint60ImpactValue" class="text-lg font-extrabold text-emerald-400 tabular-nums mt-1">~4.063 €</p>
+              <p class="text-xs text-slate-300 mt-0.5">100% bonificable al escalar al contrato anual de flota.</p>
+            </div>
+          </div>
+
+          <!-- ARGUMENTO EJECUTIVO ADAPTADO AL RETO PRINCIPAL -->
+          <div class="bg-navy-800/90 rounded-xl p-4 border border-navy-700 mb-4">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 block mb-1">Enfoque Ejecutivo para esta Cuenta</span>
+            <p id="tailoredArgumentText" class="text-xs sm:text-sm text-slate-100 leading-relaxed">
+              <!-- Dinámico según reto principal -->
+            </p>
+          </div>
+
+          <!-- DISCLAIMER DE RIGOR PROFESIONAL -->
+          <p class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
+            <strong class="text-slate-300">Nota de rigor metodológico:</strong> Estimación orientativa basada en parámetros conservadores de mercado; sujeta a la adherencia real de los conductores y la operativa específica de la flota. En 60 días se validan indicadores adelantados de participación, reducción de alertas de riesgo y fatiga. No constituye garantía contractual de siniestralidad.
+          </p>
+        </div>
+
+        <!-- BARRA DE HERRAMIENTAS DE ACCIÓN -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="copySummaryBtn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition shadow-sm cursor-pointer">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              Copiar Resumen Ejecutivo
+            </button>
+
+            <button type="button" id="printPdfBtn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition border border-slate-300 cursor-pointer">
+              <svg class="w-4 h-4 text-navy-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Imprimir / Guardar PDF
+            </button>
+
+            <button type="button" id="sendEmailBtn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              Enviar por Email
+            </button>
+          </div>
+
+          <button type="button" id="resetBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-xs font-semibold transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Resetear Valores
+          </button>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span><strong>IA DRIVERS × Solution Logistics</strong> · Precalificación y Diagnóstico de Flota</span>
+      <span>Modelo de cálculo conservador en EUR (€) · Uso comercial y ejecutivo</span>
+    </div>
+  </footer>
+
+  <!-- NOTIFICACIÓN TOAST FLOTANTE -->
+  <div id="toastNotification"
+    class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs font-semibold">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Resumen ejecutivo copiado al portapapeles</span>
+  </div>
+
+  <!-- LÓGICA DE CÁLCULO, SCORING Y EXPORTACIÓN -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Factores multiplicadores por criticidad de mercancía
+      const CARGO_FACTORS = {
+        General: { factor: 1.0, label: 'Carga General' },
+        Frio: { factor: 1.2, label: 'Frío / Temp. Controlada' },
+        Viajeros: { factor: 1.3, label: 'Viajeros / Autocares' },
+        Critica: { factor: 1.4, label: 'Carga Crítica / Farma' },
+        ADR: { factor: 1.45, label: 'Mercancías Peligrosas (ADR)' }
+      };
+
+      // Argumentos ejecutivos personalizados según el reto declarado
+      const CHALLENGE_ARGUMENTS = {
+        Siniestralidad:
+          'Foco en mitigación activa de riesgo: IA DRIVERS detecta y corrige hábitos repetitivos de conducción brusca, fatiga y distracción en cabina antes de que se traduzcan en partes, generando un Dossier Auditado de Prevención Activa para defender la renovación de pólizas ante aseguradoras y corredurías.',
+        Rotacion:
+          'Foco en fidelización y onboarding seguro: en lugar de un enfoque punitivo de vigilancia, IA DRIVERS actúa como un copiloto personalizado de desarrollo y bienestar que reduce el estrés en ruta, acelera la adaptación de conductores recién incorporados y disminuye la fuga de talento.',
+        Desgaste:
+          'Foco en eficiencia mecánica y suavidad de conducción: transforma los datos pasivos en pautas semanales breves de 3 minutos en el móvil del conductor para reducir aceleraciones y frenadas innecesarias, alargando la vida útil de frenos, neumáticos y cadena cinemática.',
+        PRL:
+          'Foco en cumplimiento auditado y exigencia de cargadores: aporta trazabilidad continua de la formación y evolución preventiva de cada conductor más allá del CAP quinquenal, reforzando auditorías internas (ISO 39001, SQAS, GDP) y licitaciones con grandes cargadores.'
+      };
+
+      // Formateador estricto en Euros (España)
+      const eurFormatter = new Intl.NumberFormat('es-ES', {
+        style: 'currency',
+        currency: 'EUR',
+        maximumFractionDigits: 0
+      });
+
+      function formatEUR(val) {
+        return eurFormatter.format(Math.round(val));
+      }
+
+      // Referencias DOM
+      const els = {
+        companyName: document.getElementById('companyName'),
+        contactName: document.getElementById('contactName'),
+        contactRole: document.getElementById('contactRole'),
+        contactPhone: document.getElementById('contactPhone'),
+        contactEmail: document.getElementById('contactEmail'),
+        companyCity: document.getElementById('companyCity'),
+
+        trucksInput: document.getElementById('trucksInput'),
+        trucksSlider: document.getElementById('trucksSlider'),
+        driversInput: document.getElementById('driversInput'),
+        driversSlider: document.getElementById('driversSlider'),
+        scopeSelect: document.getElementById('scopeSelect'),
+        cargoSelect: document.getElementById('cargoSelect'),
+        fleetManagerSelect: document.getElementById('fleetManagerSelect'),
+        prlSelect: document.getElementById('prlSelect'),
+        telematicsSelect: document.getElementById('telematicsSelect'),
+        telematicsProvider: document.getElementById('telematicsProvider'),
+
+        challengeSelect: document.getElementById('challengeSelect'),
+        preventionSelect: document.getElementById('preventionSelect'),
+        horizonSelect: document.getElementById('horizonSelect'),
+
+        // Parámetros ajustables
+        paramAccidentCost: document.getElementById('paramAccidentCost'),
+        paramAccidentPct: document.getElementById('paramAccidentPct'),
+        paramTurnoverRate: document.getElementById('paramTurnoverRate'),
+        paramReplacementCost: document.getElementById('paramReplacementCost'),
+        paramTurnoverPct: document.getElementById('paramTurnoverPct'),
+        paramWearCost: document.getElementById('paramWearCost'),
+        paramWearPct: document.getElementById('paramWearPct'),
+        paramMgmtCost: document.getElementById('paramMgmtCost'),
+        paramMgmtPct: document.getElementById('paramMgmtPct'),
+
+        // Salidas Dashboard
+        displayCompanyTitle: document.getElementById('displayCompanyTitle'),
+        displayCompanySub: document.getElementById('displayCompanySub'),
+        currentDateDisplay: document.getElementById('currentDateDisplay'),
+
+        scoreGaugeCircle: document.getElementById('scoreGaugeCircle'),
+        scoreValue: document.getElementById('scoreValue'),
+        scoreBadge: document.getElementById('scoreBadge'),
+        scoreSubtext: document.getElementById('scoreSubtext'),
+
+        totalLeakageAnnual: document.getElementById('totalLeakageAnnual'),
+        totalLeakageMonthly: document.getElementById('totalLeakageMonthly'),
+        totalSavingsAnnual: document.getElementById('totalSavingsAnnual'),
+        totalSavingsMonthly: document.getElementById('totalSavingsMonthly'),
+
+        ratioAlertBanner: document.getElementById('ratioAlertBanner'),
+        ratioAlertIcon: document.getElementById('ratioAlertIcon'),
+        ratioAlertTitle: document.getElementById('ratioAlertTitle'),
+        ratioAlertDesc: document.getElementById('ratioAlertDesc'),
+
+        cargoFactorLabel: document.getElementById('cargoFactorLabel'),
+        breakdownContainer: document.getElementById('breakdownContainer'),
+
+        sprintBadge: document.getElementById('sprintBadge'),
+        sprintCohortText: document.getElementById('sprintCohortText'),
+        sprintCohortDetail: document.getElementById('sprintCohortDetail'),
+        sprint60ImpactValue: document.getElementById('sprint60ImpactValue'),
+        tailoredArgumentText: document.getElementById('tailoredArgumentText')
+      };
+
+      // Fecha actual formateada
+      els.currentDateDisplay.textContent = new Date().toLocaleDateString('es-ES', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      // Sincronización bidireccional sliders <-> inputs numéricos
+      function syncRangeAndNumber(slider, input, min, max) {
+        slider.addEventListener('input', () => {
+          input.value = slider.value;
+          recalculate();
+        });
+        input.addEventListener('input', () => {
+          let val = parseInt(input.value, 10);
+          if (isNaN(val)) return;
+          if (val < min) val = min;
+          if (val > max) val = max;
+          slider.value = val;
+          recalculate();
+        });
+        input.addEventListener('blur', () => {
+          let val = parseInt(input.value, 10);
+          if (isNaN(val) || val < min) val = min;
+          if (val > max) val = max;
+          input.value = val;
+          slider.value = val;
+          recalculate();
+        });
+      }
+
+      syncRangeAndNumber(els.trucksSlider, els.trucksInput, 1, 300);
+      syncRangeAndNumber(els.driversSlider, els.driversInput, 1, 400);
+
+      // Acordeón de supuestos
+      const toggleBtn = document.getElementById('toggleAssumptionsBtn');
+      const drawer = document.getElementById('assumptionsDrawer');
+      const chevron = document.getElementById('assumptionsChevron');
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden');
+        chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      // Habilitar/deshabilitar campo proveedor telemática
+      els.telematicsSelect.addEventListener('change', () => {
+        if (els.telematicsSelect.value === 'No') {
+          els.telematicsProvider.value = '';
+          els.telematicsProvider.disabled = true;
+          els.telematicsProvider.classList.add('bg-slate-100', 'text-slate-400');
+        } else {
+          els.telematicsProvider.disabled = false;
+          els.telematicsProvider.classList.remove('bg-slate-100', 'text-slate-400');
+        }
+        recalculate();
+      });
+
+      // Cálculo de Scoring (0 - 100)
+      function computeScore(data) {
+        let score = 0;
+
+        // 1. Tamaño de flota (hasta 25 pts)
+        if (data.trucks >= 15 && data.trucks <= 99) {
+          score += 25; // Sweet spot SPRINT60 rápido
+        } else if (data.trucks >= 100) {
+          score += 23; // Gran cuenta estratégica
+        } else if (data.trucks >= 11) {
+          score += 16;
+        } else {
+          score += 6; // Microflota (canal indirecto)
+        }
+
+        // 2. Criticidad de mercancía y ámbito (hasta 20 pts)
+        const cargoPts = { General: 8, Frio: 13, Viajeros: 14, Critica: 16, ADR: 16 };
+        score += cargoPts[data.cargo] || 8;
+        if (data.scope === 'Internacional' || data.scope === 'Ambos') score += 4;
+        else score += 2;
+
+        // 3. Madurez preventiva actual (hasta 15 pts)
+        if (data.prevention === 'CAP') score += 15; // Mayor margen de mejora
+        else if (data.prevention === 'Alertas') score += 12; // Datos sin acción
+        else score += 6;
+
+        // 4. Estructura operativa y telemática (hasta 15 pts)
+        if (data.fleetManager === 'Si') score += 5;
+        if (data.prl === 'Interno') score += 5;
+        else if (data.prl === 'SPA') score += 3;
+        if (data.telematics === 'Si') score += 5;
+
+        // 5. Horizonte de decisión / urgencia (hasta 25 pts)
+        if (data.horizon === 'Inmediato') score += 25;
+        else if (data.horizon === 'Medio') score += 14;
+        else score += 4;
+
+        return Math.min(100, Math.max(0, Math.round(score)));
+      }
+
+      // Función principal de recálculo
+      let latestState = {};
+
+      function recalculate() {
+        const trucks = Math.max(1, parseInt(els.trucksInput.value, 10) || 1);
+        const drivers = Math.max(1, parseInt(els.driversInput.value, 10) || 1);
+        const scope = els.scopeSelect.value;
+        const cargo = els.cargoSelect.value;
+        const fleetManager = els.fleetManagerSelect.value;
+        const prl = els.prlSelect.value;
+        const telematics = els.telematicsSelect.value;
+        const challenge = els.challengeSelect.value;
+        const prevention = els.preventionSelect.value;
+        const horizon = els.horizonSelect.value;
+
+        // Supuestos económicos
+        const pAccidentCost = Math.max(0, parseFloat(els.paramAccidentCost.value) || 0);
+        const pAccidentPct = Math.min(100, Math.max(0, parseFloat(els.paramAccidentPct.value) || 0)) / 100;
+        const pTurnoverRate = Math.min(100, Math.max(0, parseFloat(els.paramTurnoverRate.value) || 0)) / 100;
+        const pReplacementCost = Math.max(0, parseFloat(els.paramReplacementCost.value) || 0);
+        const pTurnoverPct = Math.min(100, Math.max(0, parseFloat(els.paramTurnoverPct.value) || 0)) / 100;
+        const pWearCost = Math.max(0, parseFloat(els.paramWearCost.value) || 0);
+        const pWearPct = Math.min(100, Math.max(0, parseFloat(els.paramWearPct.value) || 0)) / 100;
+        const pMgmtCost = Math.max(0, parseFloat(els.paramMgmtCost.value) || 0);
+        const pMgmtPct = Math.min(100, Math.max(0, parseFloat(els.paramMgmtPct.value) || 0)) / 100;
+
+        const cargoInfo = CARGO_FACTORS[cargo] || CARGO_FACTORS.General;
+
+        // Cálculos de las 4 partidas anuales
+        const costAccident = trucks * pAccidentCost * cargoInfo.factor;
+        const saveAccident = costAccident * pAccidentPct;
+
+        const costTurnover = drivers * pTurnoverRate * pReplacementCost;
+        const saveTurnover = costTurnover * pTurnoverPct;
+
+        const costWear = trucks * pWearCost;
+        const saveWear = costWear * pWearPct;
+
+        const costMgmt = trucks * pMgmtCost;
+        const saveMgmt = costMgmt * pMgmtPct;
+
+        const totalLeakage = costAccident + costTurnover + costWear + costMgmt;
+        const totalSavings = saveAccident + saveTurnover + saveWear + saveMgmt;
+        const impact60Days = totalSavings * (60 / 365);
+
+        // Scoring
+        const score = computeScore({
+          trucks, drivers, scope, cargo, fleetManager, prl, telematics, challenge, prevention, horizon
+        });
+
+        // Actualizar Cabecera de Informe
+        const compName = els.companyName.value.trim();
+        els.displayCompanyTitle.textContent = `${compName || 'Flota Evaluada'} (${trucks} camiones · ${drivers} conductores)`;
+        const cityStr = els.companyCity.value.trim() ? ` · ${els.companyCity.value.trim()}` : '';
+        els.displayCompanySub.textContent = `Ámbito: ${scope} · Mercancía: ${cargoInfo.label}${cityStr}`;
+
+        // Actualizar Gauge Circular
+        const circumference = 201.06;
+        const offset = circumference - (score / 100) * circumference;
+        els.scoreGaugeCircle.style.strokeDashoffset = offset.toFixed(2);
+        els.scoreValue.textContent = score;
+
+        // Clasificación dinámica del badge
+        let badgeText = '';
+        let badgeClasses = '';
+        let subText = '';
+        let strokeColor = '#059669';
+
+        if (trucks <= 10) {
+          badgeText = 'Canal Indirecto — Microflota';
+          badgeClasses = 'bg-amber-50 text-amber-800 border-amber-200';
+          subText = 'No perseguir en venta directa; canalizar vía correduría o cooperativa.';
+          strokeColor = '#D97706';
+        } else if (score >= 72) {
+          badgeText = trucks >= 100 ? 'Cuenta Estratégica — Alta Prioridad' : 'Prioridad Alta — Ideal SPRINT60';
+          badgeClasses = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+          subText = 'Encaje óptimo para activación inmediata con IA DRIVERS SPRINT60.';
+          strokeColor = '#059669';
+        } else if (score >= 50) {
+          badgeText = 'Prioridad Media — Diagnóstico + SPRINT60';
+          badgeClasses = 'bg-blue-50 text-navy-800 border-blue-200';
+          subText = 'Potencial claro; requiere alinear urgencia con Operaciones / PRL.';
+          strokeColor = '#2C5282';
+        } else {
+          badgeText = 'Seguimiento / Maduración';
+          badgeClasses = 'bg-slate-100 text-slate-700 border-slate-300';
+          subText = 'Horizonte exploratorio; mantener en secuencia de contenido y nutrición.';
+          strokeColor = '#64748B';
+        }
+
+        els.scoreGaugeCircle.style.stroke = strokeColor;
+        els.scoreBadge.textContent = badgeText;
+        els.scoreBadge.className = `inline-block px-2.5 py-1 rounded-lg text-xs font-bold border leading-tight ${badgeClasses}`;
+        els.scoreSubtext.textContent = subText;
+
+        // Actualizar KPIs Económicos
+        els.totalLeakageAnnual.innerHTML = `${formatEUR(totalLeakage)}<span class="text-sm font-semibold text-rose-500">/año</span>`;
+        els.totalLeakageMonthly.textContent = `${formatEUR(totalLeakage / 12)}/mes`;
+
+        els.totalSavingsAnnual.innerHTML = `${formatEUR(totalSavings)}<span class="text-sm font-semibold text-emerald-600">/año</span>`;
+        els.totalSavingsMonthly.textContent = `+${formatEUR(totalSavings / 12)}/mes`;
+
+        // Actualizar Banner de Ratio Conductores / Camiones
+        const ratio = drivers / trucks;
+        const ratioStr = ratio.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        if (drivers < trucks) {
+          els.ratioAlertBanner.className = 'rounded-2xl border p-4 flex items-start gap-3 transition-colors print-card bg-amber-50 border-amber-200 text-amber-900';
+          els.ratioAlertIcon.className = 'mt-0.5 shrink-0 text-amber-600';
+          els.ratioAlertTitle.textContent = `Ratio Conductores / Camiones: ${ratioStr} — Déficit de plantilla detectado`;
+          els.ratioAlertDesc.textContent = 'Hay menos conductores en plantilla que camiones activos (camiones infrautilizados o dependencia de externos). Retener y estabilizar a los conductores actuales es crítico para evitar lucro cesante.';
+        } else if (ratio > 1.2) {
+          els.ratioAlertBanner.className = 'rounded-2xl border p-4 flex items-start gap-3 transition-colors print-card bg-amber-50 border-amber-200 text-amber-900';
+          els.ratioAlertIcon.className = 'mt-0.5 shrink-0 text-amber-600';
+          els.ratioAlertTitle.textContent = `Ratio Conductores / Camiones: ${ratioStr} — Alta intensidad de relevos / doble dotación`;
+          els.ratioAlertDesc.textContent = 'Operativa intensiva con rotación de cabinas y turnos encadenados: mayor exposición a fatiga acumulada y necesidad de estandarizar hábitos seguros en toda la plantilla.';
+        } else {
+          els.ratioAlertBanner.className = 'rounded-2xl border p-4 flex items-start gap-3 transition-colors print-card bg-emerald-50/70 border-emerald-200 text-emerald-950';
+          els.ratioAlertIcon.className = 'mt-0.5 shrink-0 text-emerald-600';
+          els.ratioAlertTitle.textContent = `Ratio Conductores / Camiones: ${ratioStr} — Dotación equilibrada (1:1)`;
+          els.ratioAlertDesc.textContent = 'Relación operativa estable entre tractoras y conductores asignados. Entorno idóneo para medir evolución individual de hábitos y reducir siniestralidad leve sin fricción.';
+        }
+
+        // Actualizar Desglose Visual de Barras
+        els.cargoFactorLabel.textContent = `×${cargoInfo.factor.toLocaleString('es-ES', { minimumFractionDigits: 2 })} ${cargoInfo.label}`;
+
+        const buckets = [
+          {
+            title: '1. Siniestralidad leve/media y sobrecoste de póliza',
+            subtitle: `Base ${formatEUR(pAccidentCost)}/camión × factor ${cargoInfo.factor.toFixed(2)} · Mejora est. ${Math.round(pAccidentPct * 100)}%`,
+            cost: costAccident,
+            savings: saveAccident
+          },
+          {
+            title: '2. Rotación de conductores y fricción de incorporación',
+            subtitle: `${Math.round(pTurnoverRate * 100)}% rotación anual × ${formatEUR(pReplacementCost)} sustitución · Reducción est. ${Math.round(pTurnoverPct * 100)}%`,
+            cost: costTurnover,
+            savings: saveTurnover
+          },
+          {
+            title: '3. Desgaste mecánico y hábitos evitables en cabina',
+            subtitle: `Base ${formatEUR(pWearCost)}/camión (frenos, neumáticos, consumo) · Mejora est. ${Math.round(pWearPct * 100)}%`,
+            cost: costWear,
+            savings: saveWear
+          },
+          {
+            title: '4. Horas de supervisión manual y gestión dispersa',
+            subtitle: `Base ${formatEUR(pMgmtCost)}/camión en seguimiento tráfico/PRL · Ahorro est. ${Math.round(pMgmtPct * 100)}%`,
+            cost: costMgmt,
+            savings: saveMgmt
+          }
+        ];
+
+        const maxBucketCost = Math.max(...buckets.map(b => b.cost), 1);
+
+        els.breakdownContainer.innerHTML = buckets.map(b => {
+          const costPctWidth = Math.max(3, (b.cost / maxBucketCost) * 100);
+          const savePctWidth = Math.max(2, (b.savings / maxBucketCost) * 100);
+          return `
+            <div>
+              <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-1.5">
+                <div>
+                  <span class="text-xs font-bold text-slate-800 block">${b.title}</span>
+                  <span class="text-[11px] text-slate-400">${b.subtitle}</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs tabular-nums shrink-0">
+                  <span class="font-bold text-rose-600">${formatEUR(b.cost)}</span>
+                  <span class="text-slate-300">|</span>
+                  <span class="font-bold text-emerald-600">+${formatEUR(b.savings)}</span>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: ${costPctWidth.toFixed(1)}%"></div>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${savePctWidth.toFixed(1)}%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Actualizar Caja de Recomendación SPRINT60
+        if (trucks <= 10) {
+          els.sprintBadge.textContent = 'Canal Agregado / Correduría';
+          els.sprintCohortText.textContent = 'Módulo estandarizado vía Correduría o Cooperativa';
+          els.sprintCohortDetail.textContent = 'Evitar venta directa 1 a 1; integrar en paquete de renovación de póliza.';
+        } else if (trucks >= 100) {
+          els.sprintBadge.textContent = 'Ensayo Controlado A/B · 60 Días';
+          els.sprintCohortText.textContent = 'Bloque de 25–30 conductores (1 base o delegación)';
+          els.sprintCohortDetail.textContent = 'Comparativa estadística frente al resto de flota (grupo de control) antes de despliegue global.';
+        } else {
+          const cohortMin = Math.min(10, drivers);
+          const cohortMax = Math.min(20, drivers);
+          els.sprintBadge.textContent = 'Implantación Acotada 60 Días';
+          els.sprintCohortText.textContent = cohortMin === cohortMax
+            ? `Bloque inicial de ${cohortMax} conductores`
+            : `Bloque inicial de ${cohortMin}–${cohortMax} conductores`;
+          els.sprintCohortDetail.textContent = 'Incluye 3 Embajadores de Cabina · 100% en smartphone sin hardware ni carga para tráfico.';
+        }
+
+        els.sprint60ImpactValue.textContent = `~${formatEUR(impact60Days)}`;
+        els.tailoredArgumentText.textContent = CHALLENGE_ARGUMENTS[challenge] || CHALLENGE_ARGUMENTS.Siniestralidad;
+
+        // Guardar estado limpio para copiar / email
+        latestState = {
+          company: compName || 'No especificada',
+          contact: els.contactName.value.trim() || 'No especificado',
+          role: els.contactRole.value.trim() || 'No especificado',
+          phone: els.contactPhone.value.trim() || 'No especificado',
+          email: els.contactEmail.value.trim() || '',
+          city: els.companyCity.value.trim() || 'No especificada',
+          trucks,
+          drivers,
+          ratioStr,
+          scope,
+          cargoLabel: cargoInfo.label,
+          fleetManager,
+          prl,
+          telematics: telematics === 'Si' ? `Sí${els.telematicsProvider.value.trim() ? ' (' + els.telematicsProvider.value.trim() + ')' : ''}` : 'No',
+          challengeText: els.challengeSelect.options[els.challengeSelect.selectedIndex].text,
+          preventionText: els.preventionSelect.options[els.preventionSelect.selectedIndex].text,
+          horizonText: els.horizonSelect.options[els.horizonSelect.selectedIndex].text,
+          score,
+          badgeText,
+          totalLeakage: formatEUR(totalLeakage),
+          totalSavings: formatEUR(totalSavings),
+          totalSavingsMonthly: formatEUR(totalSavings / 12),
+          impact60Days: formatEUR(impact60Days),
+          cohort: els.sprintCohortText.textContent,
+          argument: els.tailoredArgumentText.textContent
+        };
+      }
+
+      // Generador de Resumen Ejecutivo en texto plano
+      function buildExecutiveSummaryText() {
+        const s = latestState;
+        return [
+          'DIAGNÓSTICO DE FLOTA, SCORING E IMPACTO ECONÓMICO',
+          'IA DRIVERS × Solution Logistics',
+          '------------------------------------------------------------',
+          `Empresa: ${s.company} (${s.city})`,
+          `Contacto: ${s.contact} | Cargo: ${s.role} | Tel: ${s.phone}`,
+          `Flota: ${s.trucks} camiones | ${s.drivers} conductores (Ratio: ${s.ratioStr})`,
+          `Operativa: ${s.scope} | Mercancía: ${s.cargoLabel}`,
+          `Estructura: Fleet Manager (${s.fleetManager}) | PRL (${s.prl}) | Telemática (${s.telematics})`,
+          `Reto principal: ${s.challengeText}`,
+          `Horizonte: ${s.horizonText}`,
+          '------------------------------------------------------------',
+          `SCORING DE RIESGO Y ENCAJE: ${s.score}/100 (${s.badgeText})`,
+          `COSTE ANUAL ESTIMADO DE INEFICIENCIA: ${s.totalLeakage}/año`,
+          `POTENCIAL DE MEJORA CON IA DRIVERS: ${s.totalSavings}/año (${s.totalSavingsMonthly}/mes)`,
+          '------------------------------------------------------------',
+          `PROPUESTA RECOMENDADA: IA DRIVERS SPRINT60`,
+          `• Alcance sugerido: ${s.cohort}`,
+          `• Impacto proporcional estimado en 60 días: ${s.impact60Days} (100% bonificable al pasar a contrato anual)`,
+          `• Enfoque ejecutivo: ${s.argument}`,
+          '------------------------------------------------------------',
+          'Nota: Estimación orientativa basada en parámetros conservadores de mercado; no constituye garantía contractual.'
+        ].join('\n');
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toastNotification');
+        const toastMsg = document.getElementById('toastMessage');
+        toastMsg.textContent = msg;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+        }, 3000);
+      }
+
+      // Botón Copiar Resumen Ejecutivo (compatible con iframes)
+      document.getElementById('copySummaryBtn').addEventListener('click', () => {
+        const text = buildExecutiveSummaryText();
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Resumen ejecutivo copiado al portapapeles');
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      // Botón Imprimir / Guardar PDF
+      document.getElementById('printPdfBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Botón Enviar por Email
+      document.getElementById('sendEmailBtn').addEventListener('click', () => {
+        const s = latestState;
+        const subject = encodeURIComponent(`Diagnóstico de Flota IA DRIVERS × Solution Logistics — ${s.company}`);
+        const body = encodeURIComponent(buildExecutiveSummaryText());
+        const recipient = s.email ? encodeURIComponent(s.email) : '';
+        window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+      });
+
+      // Botón Resetear Valores
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        els.companyName.value = '';
+        els.contactName.value = '';
+        els.contactRole.value = '';
+        els.contactPhone.value = '';
+        els.contactEmail.value = '';
+        els.companyCity.value = '';
+
+        els.trucksInput.value = 42;
+        els.trucksSlider.value = 42;
+        els.driversInput.value = 38;
+        els.driversSlider.value = 38;
+        els.scopeSelect.value = 'Ambos';
+        els.cargoSelect.value = 'Frio';
+        els.fleetManagerSelect.value = 'Si';
+        els.prlSelect.value = 'SPA';
+        els.telematicsSelect.value = 'Si';
+        els.telematicsProvider.value = '';
+        els.telematicsProvider.disabled = false;
+        els.telematicsProvider.classList.remove('bg-slate-100', 'text-slate-400');
+
+        els.challengeSelect.value = 'Siniestralidad';
+        els.preventionSelect.value = 'CAP';
+        els.horizonSelect.value = 'Inmediato';
+
+        els.paramAccidentCost.value = 1800;
+        els.paramAccidentPct.value = 15;
+        els.paramTurnoverRate.value = 18;
+        els.paramReplacementCost.value = 4500;
+        els.paramTurnoverPct.value = 15;
+        els.paramWearCost.value = 950;
+        els.paramWearPct.value = 12;
+        els.paramMgmtCost.value = 450;
+        els.paramMgmtPct.value = 25;
+
+        recalculate();
+        showToast('Valores restablecidos a configuración base');
+      });
+
+      // Escuchar cambios en todos los inputs y selects
+      document.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('input', recalculate);
+        el.addEventListener('change', recalculate);
+      });
+
+      // Inicialización
+      recalculate();
+    })();
+  </script>
+</body>
+</html>
